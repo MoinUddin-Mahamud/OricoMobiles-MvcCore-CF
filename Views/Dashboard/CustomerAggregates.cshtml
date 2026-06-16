@@ -1,0 +1,152 @@
+@model List<OricoMobiles_MvcCore_CF.ViewModels.CustomerAggregateViewModel>
+
+@{
+    ViewData["Title"] = "Customer Analytics";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5">👥 Customer Analytics</h1>
+            <p class="text-muted">Detailed breakdown of customer purchases and spending patterns.</p>
+            <a href="@Url.Action("Index")" class="btn btn-secondary">← Back to Dashboard</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">All Customers - Ranked by Total Spending</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model?.Any() == true)
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover table-striped">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width: 3%">#</th>
+                                        <th>Customer Name</th>
+                                        <th class="text-center" style="width: 10%">Orders</th>
+                                        <th class="text-right" style="width: 12%">Total Spent</th>
+                                        <th class="text-right" style="width: 12%">Avg Order</th>
+                                        <th class="text-right" style="width: 12%">Min Order</th>
+                                        <th class="text-right" style="width: 12%">Max Order</th>
+                                        <th style="width: 12%">Last Order</th>
+                                        <th class="text-center" style="width: 8%">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @{
+                                        int rank = 1;
+                                        foreach (var customer in Model)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    @if (rank <= 3)
+                                                    {
+                                                        <span class="badge bg-warning text-dark">@rank</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-secondary">@rank</span>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    <strong>@customer.CustomerName</strong>
+                                                </td>
+                                                <td class="text-center">
+                                                    <span class="badge bg-info">@customer.TotalOrders</span>
+                                                </td>
+                                                <td class="text-right">
+                                                    <span class="text-success font-monospace">@customer.TotalSpent.ToString("N2")</span>
+                                                </td>
+                                                <td class="text-right">
+                                                    @customer.AvgOrderValue.ToString("N2")
+                                                </td>
+                                                <td class="text-right text-danger">
+                                                    @customer.MinOrder.ToString("N2")
+                                                </td>
+                                                <td class="text-right text-success">
+                                                    @customer.MaxOrder.ToString("N2")
+                                                </td>
+                                                <td>
+                                                    @(customer.LastOrderDate?.ToString("MMM dd, yyyy") ?? "—")
+                                                </td>
+                                                <td class="text-center">
+                                                    <a href="@Url.Action("CustomerDetail", new { id = customer.CustomerId })" 
+                                                       class="btn btn-sm btn-primary">View</a>
+                                                </td>
+                                            </tr>
+                                            rank++;
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            No customer data available.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model?.Any() == true)
+    {
+        <div class="row mt-4">
+            <div class="col-md-3">
+                <div class="card border-primary shadow-sm">
+                    <div class="card-body">
+                        <h6 class="card-title text-primary">Total Customers</h6>
+                        <h3 class="card-text">@Model.Count</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-success shadow-sm">
+                    <div class="card-body">
+                        <h6 class="card-title text-success">Avg Customer Spend</h6>
+                        <h3 class="card-text">@Model.Average(c => c.TotalSpent).ToString("N2")</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-warning shadow-sm">
+                    <div class="card-body">
+                        <h6 class="card-title text-warning">Top Spender</h6>
+                        <h3 class="card-text">@Model.Max(c => c.TotalSpent).ToString("N2")</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-info shadow-sm">
+                    <div class="card-body">
+                        <h6 class="card-title text-info">Total Revenue</h6>
+                        <h3 class="card-text">@Model.Sum(c => c.TotalSpent).ToString("N2")</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .card {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.15) !important;
+    }
+    
+    .table-hover tbody tr:hover {
+        background-color: rgba(13, 110, 253, 0.05);
+    }
+</style>

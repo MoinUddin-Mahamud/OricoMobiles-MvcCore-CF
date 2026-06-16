@@ -1,0 +1,67 @@
+@model OricoMobiles_MvcCore_CF.ViewModels.ProductViewModel
+
+@{
+    ViewBag.Title = "Product Details";
+}
+
+<div class="container mt-4">
+    <h2><i class="fas fa-info-circle"></i> Product Details</h2>
+    <hr />
+
+    <div class="form-container">
+        <div class="row">
+            <div class="col-md-4">
+                @if (!string.IsNullOrEmpty(Model.ProductImage))
+                {
+                    <img src="~/images/@Model.ProductImage" alt="@Model.ProductName" class="img-fluid rounded" />
+                }
+                else
+                {
+                    <div class="text-center p-5 bg-light rounded">
+                        <i class="fas fa-image fa-4x text-muted"></i>
+                        <p class="mt-2 text-muted">No Image</p>
+                    </div>
+                }
+            </div>
+            <div class="col-md-8">
+                <dl class="row">
+                    <dt class="col-sm-4">@Html.DisplayNameFor(model => model.ProductName)</dt>
+                    <dd class="col-sm-8">@Html.DisplayFor(model => model.ProductName)</dd>
+
+                    <dt class="col-sm-4">Category</dt>
+                    <dd class="col-sm-8">@Model.CategoryName</dd>
+
+                    <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Unit)</dt>
+                    <dd class="col-sm-8">@Html.DisplayFor(model => model.Unit)</dd>
+
+                    <dt class="col-sm-4">@Html.DisplayNameFor(model => model.UnitPrice)</dt>
+                    <dd class="col-sm-8">@Model.UnitPrice.ToString("N2")</dd>
+
+                    <dt class="col-sm-4">@Html.DisplayNameFor(model => model.AvailableQuantity)</dt>
+                    <dd class="col-sm-8">@Html.DisplayFor(model => model.AvailableQuantity)</dd>
+
+                    <dt class="col-sm-4">@Html.DisplayNameFor(model => model.IsActive)</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.IsActive)
+                        {
+                            <span class="badge bg-success">Active</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Inactive</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <a asp-action="Edit" asp-route-id="@Model.ProductId" class="btn btn-warning">
+                <i class="fas fa-edit"></i> Edit
+            </a>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+</div>

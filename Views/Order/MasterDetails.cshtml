@@ -1,0 +1,278 @@
+@model OricoMobiles_MvcCore_CF.ViewModels.OrderAggregateComparisonViewModel
+
+@{
+    ViewData["Title"] = "Master-Details: LINQ vs Stored Procedure";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5">🔄 Master-Details: Aggregates Comparison</h1>
+            <p class="text-muted">Compare LINQ aggregate functions with Stored Procedure results</p>
+        </div>
+    </div>
+
+    <ul class="nav nav-tabs mb-4" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="linq-tab" data-bs-toggle="tab" data-bs-target="#linq-content" 
+                    type="button" role="tab" aria-controls="linq-content" aria-selected="true">
+                📊 LINQ Aggregates (Entity Framework)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="sp-tab" data-bs-toggle="tab" data-bs-target="#sp-content" 
+                    type="button" role="tab" aria-controls="sp-content" aria-selected="false">
+                🗄️ Stored Procedure Results (SQL Server)
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+
+        <div class="tab-pane fade show active" id="linq-content" role="tabpanel" aria-labelledby="linq-tab">
+            @if (Model.LinqAggregates != null)
+            {
+
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card border-primary shadow-sm">
+                            <div class="card-body">
+                                <h6 class="card-title text-primary">📦 Total Orders</h6>
+                                <h3>@Model.LinqAggregates.TotalOrders</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card border-success shadow-sm">
+                            <div class="card-body">
+                                <h6 class="card-title text-success">💰 Total Revenue</h6>
+                                <h3>@Model.LinqAggregates.TotalRevenue.ToString("N2")</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card border-warning shadow-sm">
+                            <div class="card-body">
+                                <h6 class="card-title text-warning">📈 Avg Order Value</h6>
+                                <h3>@Model.LinqAggregates.AvgOrderValue.ToString("N2")</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card border-info shadow-sm">
+                            <div class="card-body">
+                                <h6 class="card-title text-info">👥 Total Customers</h6>
+                                <h3>@Model.LinqAggregates.TotalCustomers</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">📋 Customer Aggregates (via LINQ)</h5>
+                    </div>
+                    <div class="card-body">
+                        @if (Model.LinqAggregates.CustomerAggregates?.Any() == true)
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-hover table-striped">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Customer</th>
+                                            <th class="text-center">Orders</th>
+                                            <th class="text-right">Total Spent</th>
+                                            <th class="text-right">Avg</th>
+                                            <th class="text-right">Min</th>
+                                            <th class="text-right">Max</th>
+                                            <th>Last Order</th>
+                                            <th class="text-center">Details</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var customer in Model.LinqAggregates.CustomerAggregates)
+                                        {
+                                            <tr>
+                                                <td><strong>@customer.CustomerName</strong></td>
+                                                <td class="text-center"><span class="badge bg-info">@customer.TotalOrders</span></td>
+                                                <td class="text-right text-success">@customer.TotalSpent.ToString("N2")</td>
+                                                <td class="text-right">@customer.AvgOrderValue.ToString("N2")</td>
+                                                <td class="text-right text-danger">@customer.MinOrder.ToString("N2")</td>
+                                                <td class="text-right text-success">@customer.MaxOrder.ToString("N2")</td>
+                                                <td>@(customer.LastOrderDate?.ToString("MMM dd, yyyy") ?? "—")</td>
+                                                <td class="text-center">
+                                                    <a href="@Url.Action("MasterDetails", new { customerId = customer.CustomerId })" 
+                                                       class="btn btn-sm btn-primary">View</a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="tab-pane fade" id="sp-content" role="tabpanel" aria-labelledby="sp-tab">
+            <div class="alert alert-info">
+                <strong>ℹ️ Stored Procedure:</strong> Data from <code>SP_GetCustomerOrderSummary</code> executed directly on SQL Server
+            </div>
+
+            @if (Model.StoredProcedureResults?.Any() == true)
+            {
+                <div class="card shadow">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">📋 Customer Summaries (via Stored Procedure)</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover table-striped">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Customer ID</th>
+                                        <th>Name</th>
+                                        <th>Contact</th>
+                                        <th class="text-center">Orders</th>
+                                        <th class="text-right">Total Spent</th>
+                                        <th class="text-right">Avg Order</th>
+                                        <th class="text-right">Min Order</th>
+                                        <th class="text-right">Max Order</th>
+                                        <th>Last Order</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var row in Model.StoredProcedureResults)
+                                    {
+                                        <tr>
+                                            <td>@row.CustomerId</td>
+                                            <td><strong>@row.CustomerName</strong></td>
+                                            <td>@row.ContactNumber</td>
+                                            <td class="text-center"><span class="badge bg-secondary">@row.TotalOrders</span></td>
+                                            <td class="text-right text-success">@row.TotalSpent.ToString("N2")</td>
+                                            <td class="text-right">@row.AvgOrderValue.ToString("N2")</td>
+                                            <td class="text-right text-danger">@row.MinOrderAmount.ToString("N2")</td>
+                                            <td class="text-right text-success">@row.MaxOrderAmount.ToString("N2")</td>
+                                            <td>@(row.LastOrderDate?.ToString("MMM dd, yyyy") ?? "—")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-warning">
+                    <strong>⚠️ Note:</strong> Stored Procedure executed but returned no results. 
+                    Make sure the stored procedure exists in the database and tables have data.
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (Model.SelectedCustomerAggregate != null && Model.CustomerOrders?.Any() == true)
+    {
+        <hr class="my-5" />
+        <div class="row mt-4">
+            <div class="col-12">
+                <h3 class="mb-4">
+                    👤 Customer Details: <strong>@Model.SelectedCustomerAggregate.CustomerName</strong>
+                </h3>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card border-primary">
+                    <div class="card-body">
+                        <h6 class="card-title text-primary">📦 Total Orders</h6>
+                        <h2>@Model.SelectedCustomerAggregate.TotalOrders</h2>
+                        <small class="text-muted">Orders placed by customer</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-success">
+                    <div class="card-body">
+                        <h6 class="card-title text-success">💰 Total Spent</h6>
+                        <h2>@Model.SelectedCustomerAggregate.TotalSpent.ToString("N2")</h2>
+                        <small class="text-muted">Cumulative spending</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-warning">
+                    <div class="card-body">
+                        <h6 class="card-title text-warning">📈 Avg Order Value</h6>
+                        <h2>@Model.SelectedCustomerAggregate.AvgOrderValue.ToString("N2")</h2>
+                        <small class="text-muted">Average per order</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">📋 Orders</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Order Date</th>
+                                <th class="text-right">Total Amount</th>
+                                <th class="text-center">Items</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in Model.CustomerOrders)
+                            {
+                                <tr>
+                                    <td>#@order.OrderId</td>
+                                    <td>@order.OrderDate.ToString("MMM dd, yyyy HH:mm")</td>
+                                    <td class="text-right text-success">@order.TotalAmount.ToString("N2")</td>
+                                    <td class="text-center">@(order.OrderDetails?.Count ?? 0)</td>
+                                    <td>
+                                        <a href="@Url.Action("Details", new { id = order.OrderId })" 
+                                           class="btn btn-sm btn-info">View</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .card {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.15) !important;
+    }
+    
+    .table-hover tbody tr:hover {
+        background-color: rgba(13, 110, 253, 0.05);
+    }
+    
+    .nav-tabs .nav-link {
+        color: #666;
+        border-color: #dee2e6;
+    }
+    
+    .nav-tabs .nav-link.active {
+        background-color: #f8f9fa;
+        border-color: #dee2e6 #dee2e6 #fff;
+    }
+</style>

@@ -1,0 +1,34 @@
+@model IEnumerable<OricoMobiles_MvcCore_CF.ViewModels.TopProductItem>
+<div class="card shadow mb-4">
+    <div class="card-header">
+        <h6 class="mb-0"><i class="fas fa-star me-2"></i>Top Selling Products</h6>
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.Any())
+        {
+            <p class="text-muted text-center p-3 mb-0">No sales data yet.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>#</th><th>Product</th><th>Category</th><th class="text-center">Qty Sold</th><th>Revenue</th></tr></thead>
+                    <tbody>
+                        @{ int rank = 1; }
+                        @foreach (var p in Model)
+                        {
+                            <tr>
+                                <td><span class="badge @(rank == 1 ? "bg-warning text-dark" : rank == 2 ? "bg-secondary" : "bg-light text-dark")">@rank</span></td>
+                                <td><a asp-controller="Product" asp-action="Details" asp-route-id="@p.ProductId"><strong>@p.ProductName</strong></a></td>
+                                <td><small class="text-muted">@p.CategoryName</small></td>
+                                <td class="text-center">@p.TotalQuantitySold <small class="text-muted">@p.Unit</small></td>
+                                <td class="text-success">@p.TotalRevenue.ToString("N2")</td>
+                            </tr>
+                            rank++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

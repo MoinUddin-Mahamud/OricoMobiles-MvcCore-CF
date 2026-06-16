@@ -1,0 +1,259 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Orico Mobiles</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .app-wrapper { display: flex; min-height: 100vh; flex-direction: column; }
+
+        .top-navbar {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2a5298 100%);
+            color: white; padding: 12px 25px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1000;
+        }
+        .brand-section { font-size: 22px; font-weight: 700; letter-spacing: 1px; color: #d4af37; }
+        .navbar-end { display: flex; align-items: center; gap: 15px; }
+        /* FIX: Override Bootstrap navbar-nav colors to match the custom header */
+        .navbar-end .navbar-nav { flex-direction: row; align-items: center; gap: 8px; list-style: none; margin: 0; padding: 0; }
+        .navbar-end .navbar-nav .nav-link,
+        .navbar-end .navbar-nav button.nav-link { color: #cdd4e0 !important; font-size: 14px; padding: 6px 12px; }
+        .navbar-end .navbar-nav .nav-link:hover,
+        .navbar-end .navbar-nav button.nav-link:hover { color: #d4af37 !important; }
+
+        .layout-container { display: flex; flex: 1; overflow: hidden; }
+
+        .sidebar {
+            background: linear-gradient(180deg, #1e3a5f 0%, #2a5298 100%);
+            width: 260px; border-right: 1px solid #0f1f3f;
+            overflow-y: auto; color: white; transition: all 0.3s ease;
+        }
+        .sidebar-menu { list-style: none; padding: 20px 0; }
+        .menu-item { margin: 0; }
+        .menu-item a {
+            color: #bdc3c7; text-decoration: none;
+            display: flex; align-items: center; padding: 12px 20px;
+            transition: all 0.2s ease; border-left: 4px solid transparent;
+        }
+        .menu-item a:hover { background-color: rgba(212,175,55,0.15); border-left-color: #d4af37; color: #d4af37; }
+        .menu-item a.active { background-color: rgba(212,175,55,0.2); border-left-color: #d4af37; color: #d4af37; font-weight: 600; }
+        .menu-item a i { margin-right: 10px; width: 16px; }
+        .menu-title {
+            color: #95a5a6; font-size: 11px; text-transform: uppercase;
+            letter-spacing: 1px; padding: 15px 20px 5px; margin-top: 5px; font-weight: 600;
+        }
+
+        .main-content-wrapper { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .page-content { flex: 1; overflow-y: auto; padding: 25px; }
+
+        .card { border: none; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); margin-bottom: 20px; transition: box-shadow 0.3s ease; }
+        .card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+        .card-header { background: linear-gradient(135deg, #1e3a5f 0%, #2a5298 100%); color: white; border: none; border-radius: 8px 8px 0 0 !important; padding: 15px 20px; font-weight: 600; }
+
+        .form-control, .form-select, .form-check-input { border: 1px solid #ddd; border-radius: 6px; padding: 10px 12px; transition: all 0.2s ease; }
+        .form-control:focus, .form-select:focus { border-color: #2a5298; box-shadow: 0 0 0 0.2rem rgba(42,82,152,0.15); }
+
+        .btn { border-radius: 6px; padding: 8px 16px; font-weight: 500; transition: all 0.2s ease; }
+        .btn-primary { background: linear-gradient(135deg, #2a5298 0%, #1e3a5f 100%); color: white; border: none; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(42,82,152,0.4); color: white; }
+        .btn-success { background: linear-gradient(135deg, #27ae60 0%, #229954 100%); color: white; border: none; }
+        .btn-success:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(39,174,96,0.4); color: white; }
+        .btn-warning { background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%); color: white; border: none; }
+        .btn-warning:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(243,156,18,0.4); color: white; }
+        .btn-danger { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: white; border: none; }
+        .btn-danger:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(231,76,60,0.4); color: white; }
+        .btn-info { background: linear-gradient(135deg, #d4af37 0%, #c9a961 100%); color: #1e3a5f; border: none; }
+        .btn-info:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(212,175,55,0.4); color: #1e3a5f; }
+        .btn-secondary { background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%); color: white; border: none; }
+        .btn-secondary:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(108,117,125,0.4); color: white; }
+
+        .table { background: white; border-radius: 6px; overflow: hidden; }
+        .table thead th { background: linear-gradient(135deg, #1e3a5f 0%, #2a5298 100%); color: white; border: none; font-weight: 600; padding: 12px; }
+        .table tbody tr { transition: all 0.2s ease; }
+        .table tbody tr:hover { background-color: #f8f9fa; }
+        .table tbody td { vertical-align: middle; padding: 12px; }
+
+        .alert { border: none; border-radius: 6px; }
+        .alert-success { background-color: #d4edda; color: #155724; }
+        .alert-danger { background-color: #f8d7da; color: #721c24; }
+
+        .page-content::-webkit-scrollbar { width: 8px; }
+        .page-content::-webkit-scrollbar-track { background: #f1f1f1; }
+        .page-content::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+        .page-content::-webkit-scrollbar-thumb:hover { background: #555; }
+
+        @@media (max-width: 768px) { .sidebar { width: 200px; } }
+    </style>
+</head>
+<body>
+    <div class="app-wrapper">
+
+        <nav class="top-navbar">
+            <div class="brand-section">
+                <i class="fas fa-mobile-alt me-2"></i>Orico Mobiles
+            </div>
+            <div class="navbar-end">
+                <partial name="_LoginPartial" />
+            </div>
+        </nav>
+
+        <div class="layout-container">
+
+            <aside class="sidebar">
+                <ul class="sidebar-menu">
+                    @{
+                        var permissions = ViewBag.UserPermissions as List<OricoMobiles_MvcCore_CF.Models.RolePermission>;
+                        var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
+                        var act  = ViewContext.RouteData.Values["action"]?.ToString();
+                    }
+
+                    <li class="menu-item">
+                        <a asp-controller="Home" asp-action="Index"
+                           class="@(ctrl == "Home" ? "active" : "")">
+                            <i class="fas fa-home"></i> Home
+                        </a>
+                    </li>
+
+                    @if (User.Identity?.IsAuthenticated ?? false)
+                    {
+                        <li class="menu-item">
+                            <a asp-controller="Dashboard" asp-action="Index"
+                               class="@(ctrl == "Dashboard" ? "active" : "")">
+                                <i class="fas fa-tachometer-alt"></i> Dashboard
+                            </a>
+                        </li>
+
+                        <div class="menu-title">Management</div>
+
+                        @if (User.IsInRole("Admin") || (permissions != null && permissions.Any(p => p.ControllerName == "ProductCategory")))
+                        {
+                            <li class="menu-item">
+                                <a asp-controller="ProductCategory" asp-action="Index"
+                                   class="@(ctrl == "ProductCategory" ? "active" : "")">
+                                    <i class="fas fa-tags"></i> Categories
+                                </a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole("Admin") || (permissions != null && permissions.Any(p => p.ControllerName == "Product")))
+                        {
+                            <li class="menu-item">
+                                <a asp-controller="Product" asp-action="Index"
+                                   class="@(ctrl == "Product" ? "active" : "")">
+                                    <i class="fas fa-box-open"></i> Products
+                                </a>
+                            </li>
+                        }
+
+                        <div class="menu-title">Orders</div>
+
+                        @if (User.IsInRole("Admin") || (permissions != null && permissions.Any(p => p.ControllerName == "Order")))
+                        {
+                            <li class="menu-item">
+                                <a asp-controller="Order" asp-action="Index"
+                                   class="@(ctrl == "Order" && act == "Index" ? "active" : "")">
+                                    <i class="fas fa-shopping-cart"></i> All Orders
+                                </a>
+                            </li>
+                            <li class="menu-item">
+                                <a asp-controller="Order" asp-action="CustomerSummary"
+                                   class="@(ctrl == "Order" && act == "CustomerSummary" ? "active" : "")">
+                                    <i class="fas fa-users"></i> Customer Orders
+                                </a>
+                            </li>
+                            <li class="menu-item">
+                                <a asp-controller="Order" asp-action="AggregateReport"
+                                   class="@(ctrl == "Order" && act == "AggregateReport" ? "active" : "")">
+                                    <i class="fas fa-chart-bar"></i> Reports
+                                </a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <div class="menu-title">Configuration</div>
+                            <li class="menu-item">
+                                <a asp-controller="Role" asp-action="Index"
+                                   class="@(ctrl == "Role" ? "active" : "")">
+                                    <i class="fas fa-user-shield"></i> Roles &amp; Permissions
+                                </a>
+                            </li>
+                        }
+                    }
+                </ul>
+            </aside>
+
+            <div class="main-content-wrapper">
+                <main class="page-content">
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-circle me-2"></i>@TempData["ErrorMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+                    @RenderBody()
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <footer style="background: linear-gradient(135deg,#1e3a5f,#2a5298); color:#bdc3c7; padding: 40px 0 0;">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <h5 style="color:#d4af37; font-weight:700;">Orico Mobiles</h5>
+                    <p style="font-size:13px;">Premium smartphones and accessories for the modern individual. Experience innovation and quality with our exclusive collection.</p>
+                </div>
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <h6 style="color:#d4af37;">Quick Links</h6>
+                    <ul style="list-style:none;padding:0;font-size:13px;">
+                        <li><a asp-controller="Home" asp-action="Index" style="color:#bdc3c7;text-decoration:none;">Home</a></li>
+                        <li><a asp-controller="ProductCategory" asp-action="Index" style="color:#bdc3c7;text-decoration:none;">Categories</a></li>
+                        <li><a asp-controller="Product" asp-action="Index" style="color:#bdc3c7;text-decoration:none;">Products</a></li>
+                        <li><a asp-controller="Order" asp-action="Index" style="color:#bdc3c7;text-decoration:none;">Orders</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h6 style="color:#d4af37;">Customer Service</h6>
+                    <ul style="list-style:none;padding:0;font-size:13px;">
+                        <li><a asp-controller="Home" asp-action="Privacy" style="color:#bdc3c7;text-decoration:none;">Privacy Policy</a></li>
+                        <li><a href="#" style="color:#bdc3c7;text-decoration:none;">Terms &amp; Conditions</a></li>
+                        <li><a href="#" style="color:#bdc3c7;text-decoration:none;">Return Policy</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h6 style="color:#d4af37;">Contact Us</h6>
+                    <ul style="list-style:none;padding:0;font-size:13px;">
+                        <li><i class="fas fa-map-marker-alt me-2"></i>123 Gulshan, Dhaka, Bangladesh</li>
+                        <li><i class="fas fa-phone me-2"></i>+8801356565659</li>
+                        <li><i class="fas fa-envelope me-2"></i>info@oricomobiles.com</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div style="background:rgba(0,0,0,0.2); padding:15px 0; margin-top:20px; text-align:center; font-size:13px;">
+            &copy; 2026 Orico Mobiles. All Rights Reserved.
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

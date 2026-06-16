@@ -1,0 +1,105 @@
+@model IEnumerable<OricoMobiles_MvcCore_CF.ViewModels.OrderMasterViewModel>
+@using OricoMobiles_MvcCore_CF.Helpers
+
+@{
+    ViewBag.Title = "Orders";
+
+    // Check permissions
+    var permissions = ViewBag.UserPermissions as List<OricoMobiles_MvcCore_CF.Models.RolePermission>;
+    bool isAdmin = User.IsInRole("Admin");
+
+    bool canCreate = PermissionHelper.HasPermission(permissions, "Order", "Create", isAdmin);
+    bool canEdit = PermissionHelper.HasPermission(permissions, "Order", "Edit", isAdmin);
+    bool canDelete = PermissionHelper.HasPermission(permissions, "Order", "Delete", isAdmin);
+    bool canViewDetails = PermissionHelper.HasPermission(permissions, "Order", "Details", isAdmin);
+    bool canViewCustomerSummary = PermissionHelper.HasPermission(permissions, "Order", "CustomerSummary", isAdmin);
+}
+
+<div class="container mt-4">
+    <h2>Orders</h2>
+    <hr />
+
+    
+
+    
+
+    <p>
+        @if (canCreate)
+        {
+            <a asp-action="Create" class="btn btn-primary">
+                Create New Order
+            </a>
+        }
+
+        @if (canViewCustomerSummary)
+        {
+            <a asp-action="CustomerSummary" class="btn btn-info">
+                Customer Summary
+            </a>
+        }
+
+        @if (canViewDetails)
+        {
+            <a asp-action="AggregateReport" class="btn btn-success">
+                Aggregate Report
+            </a>
+        }
+    </p>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>@Html.DisplayNameFor(model => model.CustomerName)</th>
+                    <th>@Html.DisplayNameFor(model => model.ContactNumber)</th>
+                    <th>@Html.DisplayNameFor(model => model.OrderDate)</th>
+                    <th>@Html.DisplayNameFor(model => model.TotalAmount)</th>
+                    <th style="width: 250px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.OrderId</td>
+                        <td>@item.CustomerName</td>
+                        <td>@item.ContactNumber</td>
+                        <td>@item.OrderDate.ToString("dd MMM yyyy")</td>
+                        <td>@item.TotalAmount.ToString("N2")</td>
+                        <td>
+                            @if (canViewDetails)
+                            {
+                                <a asp-action="Details" asp-route-id="@item.OrderId" class="btn btn-sm btn-info">
+                                    Details
+                                </a>
+                            }
+
+                            @if (canEdit)
+                            {
+                                <a asp-action="Edit" asp-route-id="@item.OrderId" class="btn btn-sm btn-warning">
+                                    Edit
+                                </a>
+                            }
+
+                            @if (canDelete)
+                            {
+                                <a asp-action="Delete" asp-route-id="@item.OrderId" class="btn btn-sm btn-danger">
+                                    Delete
+                                </a>
+                            }
+
+                            @* Show message if user has no permissions *@
+                            @if (!canViewDetails && !canEdit && !canDelete)
+                            {
+                                <span class="text-muted">
+                                    No actions available
+                                </span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

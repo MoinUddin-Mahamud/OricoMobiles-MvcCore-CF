@@ -1,0 +1,64 @@
+@model IEnumerable<OricoMobiles_MvcCore_CF.ViewModels.ProductCategoryViewModel>
+@{
+    ViewBag.Title = "Product Categories";
+
+    // Get user permissions
+    var permissions = ViewBag.UserPermissions as List<OricoMobiles_MvcCore_CF.Models.RolePermission>;
+    var canCreate = User.IsInRole("Admin") || (permissions != null && permissions.Any(p => p.ControllerName == "ProductCategory" && p.ActionName == "Create"));
+    var canEdit = User.IsInRole("Admin") || (permissions != null && permissions.Any(p => p.ControllerName == "ProductCategory" && p.ActionName == "Edit"));
+    var canDelete = User.IsInRole("Admin") || (permissions != null && permissions.Any(p => p.ControllerName == "ProductCategory" && p.ActionName == "Delete"));
+}
+<div class="container mt-4">
+    <h2><i class="fas fa-tags"></i> Product Categories</h2>
+    <hr />
+    
+    
+
+    @* Only show Create button if user has Create permission *@
+    @if (canCreate)
+    {
+        <p>
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="fas fa-plus-circle"></i> Create New Category
+            </a>
+        </p>
+    }
+
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>@Html.DisplayNameFor(model => model.CategoryName)</th>
+                    <th>@Html.DisplayNameFor(model => model.CategoryDescription)</th>
+                    <th style="width: 200px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@Html.DisplayFor(modelItem => item.CategoryName)</td>
+                        <td>@Html.DisplayFor(modelItem => item.CategoryDescription)</td>
+                        <td>
+                            @* Only show Edit button if user has Edit permission *@
+                            @if (canEdit)
+                            {
+                                <a asp-action="Edit" asp-route-id="@item.ProductCategoryId" class="btn btn-sm btn-warning">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                            }
+
+                            @* Only show Delete button if user has Delete permission *@
+                            @if (canDelete)
+                            {
+                                <a asp-action="Delete" asp-route-id="@item.ProductCategoryId" class="btn btn-sm btn-danger">
+                                    <i class="fas fa-trash"></i> Delete
+                                </a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

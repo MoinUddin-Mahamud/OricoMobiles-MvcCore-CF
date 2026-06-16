@@ -1,0 +1,324 @@
+﻿@{
+    ViewData["Title"] = "Role Manager";
+}
+
+<div class="container mt-4">
+    <h2 class="text-secondary">Role Manager</h2>
+    <hr />
+
+    
+
+    
+
+    @if (ViewBag.Message != null)
+    {
+        <div class="alert alert-info alert-dismissible fade show">
+            @ViewBag.Message
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+
+        <div class="col-md-6">
+
+            <div class="card mb-4 border shadow-sm">
+                <div class="card-header bg-light border-bottom">
+                    <h5 class="mb-0 text-dark">Role List</h5>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.Roles != null && ((List<SelectListItem>)ViewBag.Roles).Any())
+                    {
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Role Name</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var role in (List<SelectListItem>)ViewBag.Roles)
+                                {
+                                    <tr>
+                                        <td><strong>@role.Text</strong></td>
+                                        <td>
+                                            <form method="post" asp-action="Delete" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this role?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="RoleName" value="@role.Text" />
+                                                <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                                            </form>
+                                            <a asp-action="ManagePermission" asp-route-roleId="@role.Value" class="btn btn-outline-secondary btn-sm">Permission</a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No roles available.</p>
+                    }
+                </div>
+            </div>
+
+            <div class="card mb-4 border shadow-sm">
+                <div class="card-header bg-light border-bottom">
+                    <h5 class="mb-0 text-dark">Create New Role</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" asp-action="Create">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-3">
+                            <label for="RoleName" class="form-label">Role Name:</label>
+                            <input type="text" id="RoleName" name="RoleName" class="form-control" required />
+                        </div>
+                        <button type="submit" class="btn btn-dark">Save</button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <div class="card mb-4 border shadow-sm">
+                <div class="card-header bg-light border-bottom">
+                    <h5 class="mb-0 text-dark">Add Role to User</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" asp-action="RoleAddToUser">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-3">
+                            <label for="AddRoleUserName" class="form-label">User Name:</label>
+                            <select id="AddRoleUserName" name="UserName" class="form-select" required>
+                                <option value="">Select User...</option>
+                                @if (ViewBag.Users != null)
+                                {
+                                    @foreach (var user in (List<SelectListItem>)ViewBag.Users)
+                                    {
+                                        <option value="@user.Value">@user.Text</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="AddRoleName" class="form-label">Role Name:</label>
+                            <select id="AddRoleName" name="RoleName" class="form-select" required>
+                                <option value="">Select Role...</option>
+                                @if (ViewBag.Roles != null)
+                                {
+                                    @foreach (var role in (List<SelectListItem>)ViewBag.Roles)
+                                    {
+                                        <option value="@role.Text">@role.Text</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-dark">Assign Role</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mb-4 border shadow-sm">
+                <div class="card-header bg-light border-bottom">
+                    <h5 class="mb-0 text-dark">List Roles for User</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" asp-action="GetRoles" id="getRolesForm">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-3">
+                            <label for="GetRolesUserName" class="form-label">Select User:</label>
+                            <select id="GetRolesUserName" name="UserName" class="form-select" required>
+                                <option value="">Select User...</option>
+                                @if (ViewBag.Users != null)
+                                {
+                                    @foreach (var user in (List<SelectListItem>)ViewBag.Users)
+                                    {
+                                        if (ViewBag.SelectedUserName != null && user.Value == ViewBag.SelectedUserName)
+                                        {
+                                            <option value="@user.Value" selected>@user.Text</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@user.Value">@user.Text</option>
+                                        }
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-dark">Get Roles</button>
+                    </form>
+
+                    @if (ViewBag.RolesForThisUser != null)
+                    {
+                        <div class="mt-3">
+                            <h6>Roles for @ViewBag.SelectedUserForDisplay:</h6>
+                            @if (((List<string>)ViewBag.RolesForThisUser).Any())
+                            {
+                                <ul class="list-group">
+                                    @foreach (var role in (List<string>)ViewBag.RolesForThisUser)
+                                    {
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            @role
+                                            <span class="badge bg-secondary">Role</span>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <p class="text-muted">No roles assigned to this user.</p>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="card mb-4 border shadow-sm">
+                <div class="card-header bg-light border-bottom">
+                    <h5 class="mb-0 text-dark">Remove Role from User</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" asp-action="DeleteRoleForUser" id="removeRoleForm">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-3">
+                            <label for="RemoveUserName" class="form-label">User Name:</label>
+                            <select id="RemoveUserName" name="UserName" class="form-select" required>
+                                <option value="">Select User...</option>
+                                @if (ViewBag.Users != null)
+                                {
+                                    @foreach (var user in (List<SelectListItem>)ViewBag.Users)
+                                    {
+                                        if (ViewBag.SelectedUserName != null && user.Value == ViewBag.SelectedUserName)
+                                        {
+                                            <option value="@user.Value" selected>@user.Text</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@user.Value">@user.Text</option>
+                                        }
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="RemoveRoleName" class="form-label">Role Name:</label>
+                            <select id="RemoveRoleName" name="RoleName" class="form-select" required>
+                                <option value="">Select Role...</option>
+                                @if (ViewBag.UserRoles != null && ((List<SelectListItem>)ViewBag.UserRoles).Any())
+                                {
+                                    @foreach (var role in (List<SelectListItem>)ViewBag.UserRoles)
+                                    {
+                                        <option value="@role.Value">@role.Text</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-outline-danger">Remove Role</button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+
+            // ===== ADD ROLE TO USER - Filter available roles (NEW FUNCTIONALITY) =====
+            $('#AddRoleUserName').on('change', function () {
+                var userName = $(this).val();
+
+                if (!userName) {
+                    // If no user selected, reset role dropdown to show all roles
+                    $('#AddRoleName').html('<option value="">Select Role...</option>');
+                    @if (ViewBag.Roles != null)
+                    {
+                            @foreach (var role in (List<SelectListItem>)ViewBag.Roles)
+                            {
+                                    @:$('#AddRoleName').append('<option value="@role.Text">@role.Text</option>');
+                            }
+                    }
+                    return;
+                }
+
+                // Show loading state
+                $('#AddRoleName').html('<option value="">Loading available roles...</option>');
+
+                // Get available roles for this user (excluding roles they already have)
+                $.ajax({
+                    url: '@Url.Action("GetAvailableRolesForUser", "Role")',
+                    type: 'POST',
+                    data: { userName: userName },
+                    success: function (roles) {
+                        // Clear existing options
+                        $('#AddRoleName').html('<option value="">Select Role...</option>');
+
+                        // Add available roles
+                        if (roles && roles.length > 0) {
+                            $.each(roles, function (index, role) {
+                                $('#AddRoleName').append(
+                                    $('<option></option>').val(role.value).text(role.text)
+                                );
+                            });
+                        } else {
+                            // No available roles (user already has all roles)
+                            $('#AddRoleName').html('<option value="">User already has all roles</option>');
+                        }
+                    },
+                    error: function () {
+                        $('#AddRoleName').html('<option value="">Error loading roles</option>');
+                        alert('Error loading available roles. Please try again.');
+                    }
+                });
+            });
+
+            // ===== REMOVE ROLE FROM USER - Show only roles user has (EXISTING FUNCTIONALITY) =====
+            $('#RemoveUserName').change(function() {
+                var userName = $(this).val();
+
+                if (userName) {
+                    // Clear the role dropdown first
+                    $('#RemoveRoleName').html('<option value="">Loading...</option>');
+
+                    // Make AJAX call to get user's roles
+                    $.ajax({
+                        url: '@Url.Action("GetUserRolesAjax", "Role")',
+                        type: 'POST',
+                        data: {
+                            userName: userName,
+                            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                        },
+                        success: function(roles) {
+                            var options = '<option value="">Select Role...</option>';
+
+                            if (roles && roles.length > 0) {
+                                roles.forEach(function(role) {
+                                    options += '<option value="' + role + '">' + role + '</option>';
+                                });
+                            } else {
+                                options = '<option value="">No roles assigned</option>';
+                            }
+
+                            $('#RemoveRoleName').html(options);
+                        },
+                        error: function() {
+                            $('#RemoveRoleName').html('<option value="">Error loading roles</option>');
+                            alert('Error loading user roles. Please try again.');
+                        }
+                    });
+                } else {
+                    $('#RemoveRoleName').html('<option value="">Select Role...</option>');
+                }
+            });
+
+            // If a user is already selected (after GetRoles), populate the remove role dropdown
+            var selectedUser = $('#GetRolesUserName').val();
+            if (selectedUser && $('#RemoveUserName').val() === selectedUser) {
+                $('#RemoveUserName').trigger('change');
+            }
+        });
+    </script>
+}

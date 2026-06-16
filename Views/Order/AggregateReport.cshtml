@@ -1,0 +1,205 @@
+@using OricoMobiles_MvcCore_CF.ViewModels
+@model OrderAggregateViewModel
+
+@{
+    ViewData["Title"] = "Aggregate Report";
+}
+
+<div class="container mt-5">
+    <h1>Order Aggregate Report</h1>
+
+    <div class="row mt-4">
+        <div class="col-md-3 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Total Orders</h5>
+                    <p class="card-text display-6">@Model.TotalOrders</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Total Customers</h5>
+                    <p class="card-text display-6">@Model.TotalCustomers</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Total Order Items</h5>
+                    <p class="card-text display-6">@Model.TotalOrderItems</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Total Revenue</h5>
+                    <p class="card-text display-6">@Model.TotalRevenue.ToString("F2")</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-3 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Items Revenue</h5>
+                    <p class="card-text display-6">@Model.TotalItemsRevenue.ToString("F2")</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Avg Order Value</h5>
+                    <p class="card-text display-6">@Model.AvgOrderValue.ToString("F2")</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Avg Items Per Order</h5>
+                    <p class="card-text display-6">@Model.AvgItemsPerOrder.ToString("F2")</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Min Order Amount</h5>
+                    <p class="card-text display-6">@Model.MinOrderAmount.ToString("F2")</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-3 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Max Order Amount</h5>
+                    <p class="card-text display-6">@Model.MaxOrderAmount.ToString("F2")</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Min Unit Price</h5>
+                    <p class="card-text display-6">@Model.MinUnitPrice.ToString("F2")</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Max Unit Price</h5>
+                    <p class="card-text display-6">@Model.MaxUnitPrice.ToString("F2")</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Date Range</h5>
+                    <p class="card-text">
+                        @if (Model.EarliestOrderDate.HasValue)
+                        {
+                            <small>@Model.EarliestOrderDate.Value.ToString("MMM dd, yyyy") to @(Model.LatestOrderDate?.ToString("MMM dd, yyyy") ?? "N/A")</small>
+                        }
+                        else
+                        {
+                            <small>No data</small>
+                        }
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3>Customer Breakdown</h3>
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Customer ID</th>
+                        <th>Customer Name</th>
+                        <th>Total Orders</th>
+                        <th>Total Spent</th>
+                        <th>Avg Order Value</th>
+                        <th>Min Order</th>
+                        <th>Max Order</th>
+                        <th>Last Order Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.CustomerAggregates != null && Model.CustomerAggregates.Any())
+                    {
+                        @foreach (var customer in Model.CustomerAggregates)
+                        {
+                            <tr>
+                                <td>@customer.CustomerId</td>
+                                <td>@customer.CustomerName</td>
+                                <td>@customer.TotalOrders</td>
+                                <td>@customer.TotalSpent.ToString("F2")</td>
+                                <td>@customer.AvgOrderValue.ToString("F2")</td>
+                                <td>@customer.MinOrder.ToString("F2")</td>
+                                <td>@customer.MaxOrder.ToString("F2")</td>
+                                <td>
+                                    @if (customer.LastOrderDate.HasValue)
+                                    {
+                                        @customer.LastOrderDate.Value.ToString("MMM dd, yyyy")
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">N/A</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center text-muted">No customer data available</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <a asp-action="Index" class="btn btn-secondary">Back to Orders</a>
+            <a asp-action="AggregateReport" class="btn btn-primary">Refresh Report</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border: 1px solid #ddd;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-body {
+        text-align: center;
+    }
+
+    .display-6 {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #007bff;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+</style>

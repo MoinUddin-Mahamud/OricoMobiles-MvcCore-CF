@@ -1,0 +1,32 @@
+@model IEnumerable<OricoMobiles_MvcCore_CF.ViewModels.SalesStatisticsItem>
+<div class="card shadow mb-4">
+    <div class="card-header">
+        <h6 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Sales by Category</h6>
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.Any())
+        {
+            <p class="text-muted text-center p-3 mb-0">No sales data yet.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Category</th><th class="text-center">Orders</th><th class="text-center">Qty Sold</th><th>Revenue</th><th>Avg Value</th></tr></thead>
+                    <tbody>
+                        @foreach (var s in Model)
+                        {
+                            <tr>
+                                <td><strong>@s.CategoryName</strong></td>
+                                <td class="text-center"><span class="badge bg-primary">@s.TotalOrders</span></td>
+                                <td class="text-center">@s.TotalQuantitySold</td>
+                                <td class="text-success">@s.TotalRevenue.ToString("N2")</td>
+                                <td>@s.AvgOrderValue.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

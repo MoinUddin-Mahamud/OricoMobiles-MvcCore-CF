@@ -1,0 +1,99 @@
+
+# ── Build & Publish Output ────────────────────────────
+[Bb]in/
+[Oo]bj/
+out/
+publish/
+artifacts/
+
+
+# ── Visual Studio IDE ─────────────────────────────────
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+
+# ── VS Code (keep shared workspace settings) ──────────
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+
+# ── JetBrains Rider / ReSharper ──────────────────────
+.idea/
+*.sln.iml
+_ReSharper*/
+*.ReSharper
+*.DotSettings.user
+
+
+# ── NuGet ─────────────────────────────────────────────
+*.nupkg
+*.snupkg
+.nuget/
+packages/
+project.lock.json
+project.fragment.lock.json
+
+
+# ── Secrets & Certificates ────────────────────────────
+
+**/secrets.json
+**/*.pfx
+**/*.p12
+
+
+# ── Product Images ────────────────────────────────────
+# Ignore all runtime-uploaded images by default.
+# The images below are seed/demo images that ship
+# with the project and must be tracked in source control.
+wwwroot/images/*
+!wwwroot/images/.gitkeep
+!wwwroot/images/0c3104db-5e77-4be2-aed0-0544d2aed981.jpg
+!wwwroot/images/3390ba99-31b0-426e-be7b-932027914fdb.jpg
+!wwwroot/images/86502401-539c-4169-8288-34fe060b5e1c.jpg
+!wwwroot/images/9aaec061-ec49-4259-ac4a-7dd57909e794.jpg
+!wwwroot/images/ab655a8d-29d9-4d26-b619-07ddc92ce33d.jpg
+!wwwroot/images/b64633ad-a64b-4769-917f-23892a89d2fe.jpg
+!wwwroot/images/bba5219a-b722-4113-bca0-90e457edd2bd.jpg
+!wwwroot/images/e8101743-3ec6-47e8-b0ee-b007240e0063.jpg
+
+
+
+# ── Logs ──────────────────────────────────────────────
+*.log
+logs/
+
+
+# ── Test Results & Coverage ───────────────────────────
+[Tt]est[Rr]esults/
+*.trx
+*.coverage
+coverage*/
+
+
+# ── GitHub Copilot Cache ──────────────────────────────
+.github/CopilotIndices/
+
+
+# ── OS Junk ───────────────────────────────────────────
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+
+# ── Temp / Backup ─────────────────────────────────────
+*.cache
+*.bak
+*.tmp
+*.temp

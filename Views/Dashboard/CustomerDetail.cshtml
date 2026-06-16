@@ -1,0 +1,172 @@
+@model OricoMobiles_MvcCore_CF.ViewModels.CustomerAggregateViewModel
+
+@{
+    ViewData["Title"] = $"Customer Details - {Model?.CustomerName}";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-5">
+                        <i class="fas fa-user-circle me-2 text-primary"></i>@(Model?.CustomerName ?? "Unknown Customer")
+                    </h1>
+                    <p class="text-muted">Customer ID: @(Model?.CustomerId ?? 0)</p>
+                </div>
+                <a asp-action="CustomerAggregates" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Customers
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card border-primary shadow-sm">
+                <div class="card-body">
+                    <h6 class="card-title text-primary"><i class="fas fa-shopping-cart me-1"></i>Total Orders</h6>
+
+                    <h2 class="card-text">@(Model?.TotalOrders ?? 0)</h2>
+                    <small class="text-muted">Number of orders placed</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-success shadow-sm">
+                <div class="card-body">
+                    <h6 class="card-title text-success"><i class="fas fa-dollar-sign me-1"></i>Total Spent</h6>
+
+                    <h2 class="card-text">@((Model?.TotalSpent ?? 0).ToString("N2"))</h2>
+                    <small class="text-muted">Cumulative spending</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-warning shadow-sm">
+                <div class="card-body">
+                    <h6 class="card-title text-warning"><i class="fas fa-chart-line me-1"></i>Avg Order Value</h6>
+                    <h2 class="card-text">@((Model?.AvgOrderValue ?? 0).ToString("N2"))</h2>
+                    <small class="text-muted">Average per order</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card border-danger shadow-sm">
+                <div class="card-body">
+                    <h6 class="card-title text-danger"><i class="fas fa-arrow-down me-1"></i>Minimum Order</h6>
+                    <h3 class="card-text">@((Model?.MinOrder ?? 0).ToString("N2"))</h3>
+                    <small class="text-muted">Smallest order amount</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-success shadow-sm">
+                <div class="card-body">
+                    <h6 class="card-title text-success"><i class="fas fa-arrow-up me-1"></i>Maximum Order</h6>
+                    <h3 class="card-text">@((Model?.MaxOrder ?? 0).ToString("N2"))</h3>
+                    <small class="text-muted">Largest order amount</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-info shadow-sm">
+                <div class="card-body">
+                    <h6 class="card-title text-info"><i class="fas fa-calendar-alt me-1"></i>Last Order Date</h6>
+                    <h4 class="card-text">
+                        @if (Model?.LastOrderDate.HasValue ?? false)
+                        {
+                            @Model!.LastOrderDate!.Value.ToString("MMM dd, yyyy")
+                        }
+                        else
+                        {
+                            <span class="text-muted">No orders yet</span>
+                        }
+                    </h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Customer Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Customer Name:</strong> @(Model?.CustomerName ?? "Unknown")</p>
+                            <p><strong>Customer ID:</strong> @(Model?.CustomerId ?? 0)</p>
+                            <p><strong>Total Orders:</strong> @(Model?.TotalOrders ?? 0)</p>
+                            <p><strong>Total Spent:</strong>
+                                <span class="text-success font-monospace">@((Model?.TotalSpent ?? 0).ToString("N2"))</span>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Average Order Value:</strong> @((Model?.AvgOrderValue ?? 0).ToString("N2"))</p>
+                            <p><strong>Minimum Order:</strong>
+                                <span class="text-danger">@((Model?.MinOrder ?? 0).ToString("N2"))</span>
+                            </p>
+                            <p><strong>Maximum Order:</strong>
+                                <span class="text-success">@((Model?.MaxOrder ?? 0).ToString("N2"))</span>
+                            </p>
+                            <p><strong>Last Order:</strong> @(Model?.LastOrderDate?.ToString("MMM dd, yyyy") ?? "N/A")</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Customer Value Metrics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label">Average Order (% of Max):</label>
+                            <div class="progress" style="height:25px;">
+                                @{
+                                    double avgPct = (Model?.MaxOrder ?? 0) > 0
+                                        ? ((double)(Model?.AvgOrderValue ?? 0) / (double)(Model?.MaxOrder ?? 1)) * 100
+                                        : 0;
+                                }
+                                <div class="progress-bar bg-info" role="progressbar"
+                                     style="width:@avgPct%;"
+                                     aria-valuenow="@((int)avgPct)" aria-valuemin="0" aria-valuemax="100">
+                                    @avgPct.ToString("N1")%
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Lifetime Value:</label>
+                            <div class="progress" style="height:25px;">
+                                <div class="progress-bar bg-success" role="progressbar"
+                                     style="width:100%;" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
+                                    @((Model?.TotalSpent ?? 0).ToString("N2"))
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a asp-action="Index" class="btn btn-primary">
+            <i class="fas fa-tachometer-alt me-1"></i>Back to Dashboard
+        </a>
+        <a asp-controller="Order" asp-action="CustomerOrderDetails" asp-route-id="@Model?.CustomerId" class="btn btn-info ms-2">
+            <i class="fas fa-list me-1"></i>View All Orders
+        </a>
+    </div>
+</div>

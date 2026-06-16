@@ -1,0 +1,81 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="text-center mt-5">
+    <h1 class="display-4">Welcome to Orico Mobiles</h1>
+
+    <p class="lead">Mobile Order Management System</p>
+</div>
+
+<div class="row mt-5 g-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100 border-0">
+            <div class="card-body text-center">
+                <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                     style="width:80px;height:80px;">
+                    <i class="fas fa-tachometer-alt text-primary" style="font-size:2.5rem;"></i>
+                </div>
+                <h5 class="card-title">Dashboard</h5>
+                <p class="card-text text-muted">View business metrics, sales statistics, and performance analytics.</p>
+                <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary mt-2">
+                    <i class="fas fa-arrow-right me-1"></i>Go to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100 border-0">
+            <div class="card-body text-center">
+                <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                     style="width:80px;height:80px;">
+                    <i class="fas fa-shopping-cart text-success" style="font-size:2.5rem;"></i>
+                </div>
+                <h5 class="card-title">Orders</h5>
+                <p class="card-text text-muted">Manage orders, create new orders, and track order history.</p>
+                <a asp-controller="Order" asp-action="Index" class="btn btn-success mt-2">
+                    <i class="fas fa-arrow-right me-1"></i>View Orders
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100 border-0">
+            <div class="card-body text-center">
+                <div class="bg-info bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                     style="width:80px;height:80px;">
+                    <i class="fas fa-box-open text-info" style="font-size:2.5rem;"></i>
+                </div>
+                <h5 class="card-title">Products</h5>
+                <p class="card-text text-muted">Browse products, manage inventory, and add new items.</p>
+                <a asp-controller="Product" asp-action="Index" class="btn btn-info mt-2">
+                    <i class="fas fa-arrow-right me-1"></i>View Products
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card border-0 bg-light">
+            <div class="card-body text-center py-5">
+                <h3 class="mb-3">Quick Access</h3>
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <a asp-controller="Order" asp-action="Create" class="btn btn-outline-primary">
+                        <i class="fas fa-plus-circle me-1"></i>New Order
+                    </a>
+                    <a asp-controller="Product" asp-action="Create" class="btn btn-outline-success">
+                        <i class="fas fa-box-open me-1"></i>Add Product
+                    </a>
+                    <a asp-controller="ProductCategory" asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="fas fa-tags me-1"></i>Categories
+                    </a>
+                    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-info">
+                        <i class="fas fa-chart-bar me-1"></i>View Reports
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

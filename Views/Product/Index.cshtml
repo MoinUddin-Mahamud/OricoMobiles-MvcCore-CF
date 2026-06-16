@@ -1,0 +1,80 @@
+@model IEnumerable<OricoMobiles_MvcCore_CF.ViewModels.ProductViewModel>
+
+@{
+    ViewBag.Title = "Products";
+}
+
+<div class="container mt-4">
+    <h2><i class="fas fa-box-open"></i> Products</h2>
+    <hr />
+
+
+
+
+
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="fas fa-plus-circle"></i> Create New Product
+            </a>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Category</label>
+                    <select name="categoryId" class="form-select">
+                        <option value="">-- All Categories --</option>
+                        @foreach (var category in (ViewBag.Categories as Microsoft.AspNetCore.Mvc.Rendering.SelectList) ?? new Microsoft.AspNetCore.Mvc.Rendering.SelectList(new List<object>()))
+                        {
+                            <option value="@category.Value" selected="@(category.Value == ViewBag.SelectedCategory?.ToString())">@category.Text</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Product Name</label>
+                    <input type="text" name="searchName" value="@ViewBag.SearchName" class="form-control" placeholder="Search by product name..." />
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Status</label>
+                    <select name="isActive" class="form-select">
+                        <option value="">-- All Status --</option>
+                        <option value="true" selected="@(ViewBag.IsActive == true)">Active</option>
+                        <option value="false" selected="@(ViewBag.IsActive == false)">Inactive</option>
+                    </select>
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Clear
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="row">
+            @foreach (var item in Model)
+            {
+                <div class="col-xl-3 col-md-4 col-sm-6 mb-4">
+                    <partial name="_ProductCard" model="item" />
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i> No products found matching your search criteria.
+        </div>
+    }
+</div>
